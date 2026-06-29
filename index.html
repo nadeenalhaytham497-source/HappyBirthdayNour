@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Nour! 🎉</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: linear-gradient(135deg, #ffdee9 0%, #b5fffc 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+        
+        /* تأثير الإظلام اللحظي */
+        body.dark-flash { background: #07071c !important; }
+
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .container { z-index: 2; transition: all 0.5s ease; width: 100%; max-width: 500px; padding: 20px; }
+        
+        h1 {
+            color: #ff477e;
+            font-size: 2.5rem;
+            font-family: 'Arial Rounded MT Bold', sans-serif;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+        .hint {
+            color: #ff758f; font-size: 1rem; font-weight: bold; margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.6); padding: 6px 16px; border-radius: 20px; display: inline-block;
+        }
+
+        /* تصميم تورتة ثلاثية الأدوار احترافية */
+        .cake { position: relative; width: 180px; height: 180px; cursor: pointer; margin: 0 auto; }
+        .candle { background: linear-gradient(#ff477e, #ff85a2); width: 8px; height: 35px; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); border-radius: 3px; z-index: 5; }
+        .flame { background: #ffb703; width: 12px; height: 20px; border-radius: 50% 50% 20% 20%; position: absolute; top: -15px; left: 50%; transform: translateX(-50%); box-shadow: 0 0 12px #ffb703; animation: flicker 0.5s infinite alternate; }
+        
+        .layer { border-radius: 12px 12px 4px 4px; position: absolute; left: 50%; transform: translateX(-50%); border-bottom: 4px solid rgba(0,0,0,0.1); }
+        .layer-1 { background: #ffffff; width: 90px; height: 35px; top: 55px; z-index: 3; }
+        .layer-1::after { content: '🍒🍒🍒'; font-size: 10px; position: absolute; top: -8px; left: 15px; }
+        .layer-2 { background: #ff85a2; width: 130px; height: 40px; top: 90px; z-index: 2; }
+        .layer-3 { background: #ffb703; width: 170px; height: 45px; top: 130px; z-index: 1; }
+
+        /* كارت الرسالة الاحترافي */
+        .card {
+            display: none; max-width: 90%; width: 420px; background: rgba(255, 255, 255, 0.95);
+            padding: 30px 20px; border-radius: 24px; box-shadow: 0 15px 35px rgba(255, 71, 126, 0.2);
+            border: 3px solid #ff85a2; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.8); z-index: 10; opacity: 0; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .card.show { display: block; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        
+        /* مكان تأثير الكتابة حرف بحرف */
+        .typewriter-text { font-size: 1.25rem; color: #4a4a4a; line-height: 1.8; font-weight: 600; min-height: 100px; display: inline; }
+        
+        /* زر إعادة التشغيل */
+        .reset-btn {
+            display: inline-block; margin-top: 25px; padding: 10px 20px; background: #ff477e; color: white;
+            border: none; border-radius: 50px; font-weight: bold; cursor: pointer; box-shadow: 0 5px 15px rgba(255,71,126,0.3); transition: 0.3s;
+        }
+        .reset-btn:hover { transform: scale(1.05); background: #ff758f; }
+
+        @keyframes flicker { 0% { transform: translateX(-50%) scale(1); } 100% { transform: translateX(-50%) scale(1.15) skewX(3deg); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="main-stage">
+        <h1>Happy Birthday Nour! 🎉</h1>
+        <div class="hint">اطفي الشمعة واضغط على التورتة لتفتح المفاجأة 😉👇</div>
+        <div class="cake" onclick="startSurprise()">
+            <div class="candle"><div class="flame" id="flame"></div></div>
+            <div class="layer layer-1"></div>
+            <div class="layer layer-2"></div>
+            <div class="layer layer-3"></div>
+        </div>
+    </div>
+
+    <div class="card" id="message-card">
+        <div class="typewriter-text" id="text-target"></div>
+        <br>
+        <button class="reset-btn" onclick="resetSurprise()">نشوفها تاني؟ 🔄</button>
+    </div>
+
+    <canvas id="effectsCanvas"></canvas>
+
+    <audio id="bg-music" src="birthday.mp3" preload="auto" loop></audio>
+
+    <script>
+        const fullText = "كل سنه وانت طيب يا نور وكل سنه وانت وسطنا واغلي حد علي قلبي وأقرب حد ليا واكتر واحد بحب اتكلم معاه كل سنه وانت سندنا وقدوتي في كل حاجه حلوه بتعملها ربنا يخليك لينا ويوفقك دايما ويفرحنا دايما بيك يحبيبي ❤️✨";
+        let typingTimeout;
+        const canvas = document.getElementById('effectsCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationFrame;
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // تشغيل المفاجأة عند الضغط
+        function startSurprise() {
+            document.getElementById('flame').style.display = 'none'; // إطفاء الشمعة
+            
+            // تشغيل الموسيقى لو موجودة
+            const music = document.getElementById('bg-music');
+            if(music) music.play().catch(() => {});
+
+            // تأثير إظلام الشاشة اللحظي
+            document.body.classList.add('dark-flash');
+            
+            setTimeout(() => {
+                document.body.classList.remove('dark-flash');
+                document.body.style.background = "linear-gradient(135deg, #0f0c20 0%, #24243e 100%)"; // قلب الخلفية لليل للألعاب النارية
+                document.getElementById('main-stage').style.display = 'none';
+                
+                const card = document.getElementById('message-card');
+                card.classList.add('show');
+                
+                // بدء المؤثرات البصرية والكتابة
+                startEffects();
+                typeWriter(fullText, 0);
+            }, 400); 
+        }
+
+        // تأثير الكتابة حرف بحرف
+        function typeWriter(text, i) {
+            if (i < text.length) {
+                document.getElementById("text-target").innerHTML = text.substring(0, i + 1);
+                typingTimeout = setTimeout(function() { typeWriter(text, i + 1) }, 60);
+            }
+        }
+
+        // نظام جزيئات الألعاب النارية، الكونفيتي والقلوب
+        function startEffects() {
+            particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push(createParticle(Math.random() * canvas.width, Math.random() * canvas.height, 'confetti'));
+            }
+            animateEffects();
+            // إطلاق ألعاب نارية دورية
+            setInterval(() => {
+                if(document.getElementById('message-card').classList.contains('show')) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * (canvas.height/2);
+                    for(let i=0; i<40; i++) particles.push(createParticle(x, y, 'firework'));
+                }
+            }, 1500);
+        }
+
+        function createParticle(x, y, type) {
+            const colors = ['#ff477e', '#ff85a2', '#ffb703', '#4cc9f0', '#7b2cbf', '#ffffff'];
+            return {
+                x: x, y: y,
+                type: type,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                size: type === 'heart' ? Math.random() * 12 + 6 : Math.random() * 6 + 4,
+                speedX: (Math.random() - 0.5) * (type === 'firework' ? 8 : 3),
+                speedY: type === 'firework' ? (Math.random() - 0.5) * 8 : Math.random() * 2 + 1,
+                opacity: 1
+            }
+        }
+
+        function animateEffects() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // توليد قلوب عشوائية متحركة من الأسفل للأعلى
+            if (Math.random() < 0.1) {
+                particles.push(createParticle(Math.random() * canvas.width, canvas.height, 'heart'));
+            }
+
+            particles.forEach((p, index) => {
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.opacity;
+                ctx.beginPath();
+                
+                if (p.type === 'heart') {
+                    // رسم قلب احترافي بـ Canvas
+                    p.y -= p.speedY;
+                    ctx.font = `${p.size}px Arial`;
+                    ctx.fillText('❤️', p.x, p.y);
+                } else if (p.type === 'firework') {
+                    p.x += p.speedX; p.y += p.speedY; p.opacity -= 0.015;
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+                } else { // كونفيتي تساقط
+                    p.y += p.speedY; p.x += Math.sin(p.y/20) * 0.5;
+                    if (p.y > canvas.height) p.y = -10;
+                    ctx.fillRect(p.x, p.y, p.size, p.size);
+                }
+
+                if (p.opacity <= 0) particles.splice(index, 1);
+            });
+
+            ctx.globalAlpha = 1.0;
+            animationFrame = requestAnimationFrame(animateEffects);
+        }
+
+        // زر إعادة التشغيل
+        function resetSurprise() {
+            clearTimeout(typingTimeout);
+            cancelAnimationFrame(animationFrame);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles = [];
+            
+            document.body.style.background = "linear-gradient(135deg, #ffdee9 0%, #b5fffc 100%)";
+            document.getElementById('message-card').classList.remove('show');
+            document.getElementById('text-target').innerHTML = "";
+            document.getElementById('flame').style.display = 'block';
+            document.getElementById('main-stage').style.display = 'block';
+            
+            const music = document.getElementById('bg-music');
+            if(music) { music.pause(); music.currentTime = 0; }
+        }
+    </script>
+</body>
+</html>
